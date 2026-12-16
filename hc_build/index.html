@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><title>AM Health Check Motion</title>
 <style>html,body{margin:0;background:#111;color:#fff;font-family:sans-serif}canvas{width:96vw;max-height:88vh;aspect-ratio:16/9;display:block;margin:50px auto 0;background:#fff}#b{position:fixed;top:8px;left:10px;font-size:18px;padding:6px 18px}#s{position:fixed;top:14px;left:110px;font-size:14px}</style></head>
-<body><button id="b">REC</button><div id="s">ready</div><canvas id="c" width="1920" height="1080"></canvas>
+<body><button id="b">EXPORT</button><div id="s">ready</div><canvas id="c" width="1920" height="1080"></canvas>
 <script>
 const W=1920,H=1080,c=document.getElementById('c'),x=c.getContext('2d');
 const RED='#E4002B',INK='#111111',BG='#F4F2EE';
@@ -27,7 +27,7 @@ function grid(t,dark){
  txt('AM / 건강검진비 청구 안내',W-M,104,'400 28px '+KR,fg,'right');
  const sc=Math.max(0,SC.findIndex(s=>t>=s[0]&&t<s[1]));
  txt(String(sc+1).padStart(2,'0')+' / 06',M,H-48,'700 28px '+ENR,fg);
- txt('amdonation.imweb.me/kakao',W-M,H-48,'400 28px '+ENR,fg,'right');
+ txt('https://www.amcareland.com',W-M,H-48,'400 28px '+ENR,fg,'right');
  x.fillStyle=fg;x.fillRect(M,H-96,GW,2);x.fillStyle=RED;x.fillRect(M,H-98,GW*(t/T),6);
 }
 function wipe(t,s,e){const d=.5;
@@ -51,8 +51,9 @@ const scenes=[
   t-=SC[1][0];
   rev('3 STEPS — 청구 방법',M,220,34,'700 34px '+KR,RED,t,.2);
   const T3=[['01','친구추가','AM 카카오채널'],['02','내용 입력','건강검진비 청구'],['03','기한 확인','당월 말일까지 신청']];
-  T3.forEach((s,i)=>{const X=cx(i*4),a=.5+i*.9,w=CW*4-48;
-   hl(X,300,w,t,a,INK,4);
+  const A3=[2.7,5.1,6.2];
+  T3.forEach((s,i)=>{const X=cx(i*4),a=A3[i],w=CW*4-48;
+   hl(X,300,w,t,.5+i*.15,INK,4);
    rev(s[0],X-6,640,300,'900 300px '+EN,i==2?RED:INK,t,a+.1);
    rev(s[1],X,780,72,'700 72px '+KR,INK,t,a+.4);
    rev(s[2],X,860,40,'400 40px '+KR,'#555',t,a+.55);
@@ -66,21 +67,21 @@ const scenes=[
   rev('01',M-10,640,420,'900 420px '+EN,INK,t,.3);
   rev('카카오채널 검색',M,770,84,'700 84px '+KR,INK,t,.8);
   rev('채널 친구 추가',M,870,84,'700 84px '+KR,RED,t,1.0);
-  rev('amdonation.imweb.me/kakao',M,950,36,'400 36px '+ENR,'#555',t,1.3);
+  rev('https://www.amcareland.com',M,950,36,'400 36px '+ENR,'#555',t,1.3);
   const X=cx(7),w=CW*5,Y=170;
   if(card(X,Y,w,800,t,.5)){const o=(1-p(t,.5,.8))*60;
    txt('카카오톡 채널 검색',X+40,Y+o+70,'400 30px '+KR,'#555');
    const bx=X+40,by=Y+o+95,bw=w-80;
    x.strokeStyle=INK;x.lineWidth=4;x.strokeRect(bx,by,bw,90);
-   const word='아시안미션',n=Math.max(0,Math.min(word.length,Math.floor((t-1.2)/.35)));
+   const word='아시안미션',n=Math.max(0,Math.min(word.length,Math.floor((t-3.2)/.3)));
    txt(word.slice(0,n),bx+28,by+60,'700 46px '+KR,INK);
-   if(t<3&&Math.floor(t*3)%2==0){x.font='700 46px '+KR;const cw=x.measureText(word.slice(0,n)).width;x.fillStyle=RED;x.fillRect(bx+32+cw,by+20,4,50)}
-   if(t>2.9){const k=p(t,2.9,.6),ry=Y+o+250;x.globalAlpha=k;
+   if(t<5&&Math.floor(t*3)%2==0){x.font='700 46px '+KR;const cw=x.measureText(word.slice(0,n)).width;x.fillStyle=RED;x.fillRect(bx+32+cw,by+20,4,50)}
+   if(t>5){const k=p(t,5,.6),ry=Y+o+250;x.globalAlpha=k;
     x.fillStyle=INK;x.beginPath();x.arc(bx+70,ry+70,60,0,7);x.fill();txt('AM',bx+70,ry+90,'900 50px '+EN,BG,'center');
     txt('아시안미션(AM)',bx+160,ry+60,'700 44px '+KR,INK);txt('카카오톡 채널',bx+160,ry+105,'400 28px '+KR,'#555');
-    const done=t>5,btx=bx,bty=ry+170,btw=bw,bth=110;
-    if(!done&&t>3.6){const r=((t*1.4)%1);x.strokeStyle=RED;x.lineWidth=4;x.globalAlpha=k*(1-r);x.strokeRect(btx-r*24,bty-r*24,btw+r*48,bth+r*48);x.globalAlpha=k}
-    const press=done?p(t,5,.25):0,sc=1-.04*Math.sin(press*Math.PI);
+    const done=t>7,btx=bx,bty=ry+170,btw=bw,bth=110;
+    if(!done&&t>5.8){const r=((t*1.4)%1);x.strokeStyle=RED;x.lineWidth=4;x.globalAlpha=k*(1-r);x.strokeRect(btx-r*24,bty-r*24,btw+r*48,bth+r*48);x.globalAlpha=k}
+    const press=done?p(t,7,.25):0,sc=1-.04*Math.sin(press*Math.PI);
     x.save();x.translate(btx+btw/2,bty+bth/2);x.scale(sc,sc);
     x.fillStyle=done?INK:'#FEE500';x.fillRect(-btw/2,-bth/2,btw,bth);
     txt(done?'✓  친구 추가됨':'친구 추가',0,16,'700 46px '+KR,done?BG:INK,'center');x.restore();x.globalAlpha=1}}
@@ -98,13 +99,13 @@ const scenes=[
    for(let i=0;i<3;i++){const ry=Y+o+60+i*120;
     txt(L[i],X+40,ry+22,'700 30px '+KR,INK);
     x.strokeStyle=INK;x.lineWidth=3;x.strokeRect(X+40,ry+34,w-80,66);
-    const k=p(t,4.6+i*.9,.8);x.fillStyle=INK;x.fillRect(X+58,ry+58,(w-116)*fill[i]*k,18);}
+    const k=p(t,[7.2,7.75,8.75][i],.6);x.fillStyle=INK;x.fillRect(X+58,ry+58,(w-116)*fill[i]*k,18);}
    const ry=Y+o+430;txt('수납영수증 사진',X+40,ry,'700 30px '+KR,INK);
    x.setLineDash([14,10]);x.strokeStyle=INK;x.lineWidth=3;x.strokeRect(X+40,ry+14,w-80,150);x.setLineDash([]);
-   const uk=p(t,8.0,.7);
+   const uk=p(t,10.4,1.0);
    if(uk<=0)txt('+ 사진 업로드',X+w/2,ry+102,'400 34px '+KR,'#888','center');
    else{x.fillStyle='#e6e6e6';x.fillRect(X+w/2-60,ry+24,120*uk,130);x.fillStyle=INK;for(let l=0;l<5;l++)x.fillRect(X+w/2-44,ry+42+l*20,(88-(l%2)*30)*uk,6)}
-   const bk=p(t,9.6,.6),by=Y+o+640;
+   const bk=p(t,12.7,.4),by=Y+o+640;
    x.fillStyle=bk>0?RED:'#ddd';x.fillRect(X+40,by,w-80,100);
    txt(bk>0?'전송 완료  ✓':'전송',X+w/2,by+66,'700 44px '+KR,bk>0?BG:'#999','center');}
  },
@@ -113,32 +114,32 @@ const scenes=[
   rev('DEADLINE',M,230,34,'700 34px '+ENR,RED,t,.2);
   hl(M,260,CW*5,t,.1,BG);
   rev('신청 기한',M,420,120,'700 120px '+KR,BG,t,.4);
-  rev('당월 검진은',M,560,84,'700 84px '+KR,BG,t,.9);
-  rev('당월 내 청구',M,670,84,'700 84px '+KR,RED,t,1.1);
-  rev('이월 시 청구 불가',M,770,48,'400 48px '+KR,'#aaa',t,1.4);
+  rev('당월 검진은',M,560,84,'700 84px '+KR,BG,t,.5);
+  rev('당월 내 청구',M,670,84,'700 84px '+KR,RED,t,1.6);
+  rev('이월 시 청구 불가',M,770,48,'400 48px '+KR,'#aaa',t,4.5);
   const X0=cx(6),cs=96,g=12;
   rev('EXAMPLE — 7월 검진자',X0,230,34,'700 34px '+KR,'#aaa',t,.4);
-  for(let d=1;d<=31;d++){const r=Math.floor((d-1)/7),cc=(d-1)%7,a=1.0+r*.25+cc*.03,k=p(t,a,.5);if(k<=0)continue;
-   const px=X0+cc*(cs+g),py=290+r*(cs+g),last=d==31,hit=last&&t>3.4;
+  for(let d=1;d<=31;d++){const r=Math.floor((d-1)/7),cc=(d-1)%7,a=.6+r*.2+cc*.03,k=p(t,a,.5);if(k<=0)continue;
+   const px=X0+cc*(cs+g),py=290+r*(cs+g),last=d==31,hit=last&&t>1.9;
    x.globalAlpha=k;
-   if(hit){const q=p(t,3.4,.5);x.fillStyle=RED;x.fillRect(px-8*q,py-8*q,cs+16*q,cs+16*q)}
+   if(hit){const q=p(t,1.9,.5);x.fillStyle=RED;x.fillRect(px-8*q,py-8*q,cs+16*q,cs+16*q)}
    else{x.strokeStyle='rgba(244,242,238,.5)';x.lineWidth=2;x.strokeRect(px,py,cs,cs)}
    txt(String(d),px+cs/2,py+cs/2+11,(hit?'900 ':'400 ')+'32px '+ENR,BG,'center');x.globalAlpha=1}
-  if(t>3.4)rev('7/31 마감',X0+3*(cs+g)+20,290+4*(cs+g)+cs/2+12,40,'700 40px '+KR,RED,t,3.6);
-  rev('7월 31일까지 신청',X0,880,56,'700 56px '+KR,BG,t,3.7);
-  if(t>5.2){const k=p(t,5.2,.6);x.globalAlpha=k;txt('8월로 넘어가면 청구 불가',X0,955,'400 44px '+KR,'#aaa');
-   x.fillStyle=RED;x.fillRect(X0,937,(560)*p(t,5.8,.6),6);x.globalAlpha=1}
+  if(t>1.9)rev('7/31 마감',X0+3*(cs+g)+20,290+4*(cs+g)+cs/2+12,40,'700 40px '+KR,RED,t,2.1);
+  rev('7월 31일까지 신청',X0,880,56,'700 56px '+KR,BG,t,2.4);
+  if(t>4.5){const k=p(t,4.5,.6);x.globalAlpha=k;txt('8월로 넘어가면 청구 불가',X0,955,'400 44px '+KR,'#aaa');
+   x.fillStyle=RED;x.fillRect(X0,937,(560)*p(t,5.2,.6),6);x.globalAlpha=1}
  },
  (t)=>{ // 5 end
   t-=SC[5][0];
   rev('이상,',M,420,160,'700 160px '+KR,INK,t,.3);
-  rev('끝!',M,610,160,'700 160px '+KR,RED,t,.6);
+  rev('끝!',M,610,160,'700 160px '+KR,RED,t,4.3);
   hl(M,680,GW,t,.9,INK,4);
   const k=p(t,1.2,.8);x.fillStyle=RED;x.fillRect(M,740,CW*1.5,CW*1.5*k);
   if(k>.5)rev('AM',M+22,740+CW*1.5-34,100,'900 100px '+EN,BG,t,1.5);
   rev('아시안미션',cx(2),800,80,'700 80px '+KR,INK,t,1.7);
   rev('검진비 청구 안내',cx(2),870,40,'400 40px '+KR,'#444',t,1.85);
-  rev('amdonation.imweb.me/kakao',cx(2),950,44,'700 44px '+ENR,RED,t,2.0);
+  rev('https://www.amcareland.com',cx(2),950,44,'700 44px '+ENR,RED,t,2.0);
  }
 ];
 function draw(t){const i=Math.max(0,SC.findIndex(s=>t>=s[0]&&t<s[1]));grid(t,i==4);scenes[i](t);wipe(t,SC[i][0],SC[i][1])}
@@ -173,29 +174,84 @@ function bgm(t0){
  }
 }
 async function load(u){const r=await fetch(u);return ac.decodeAudioData(await r.arrayBuffer())}
-document.getElementById('b').onclick=async()=>{
- const st=document.getElementById('s');
- ac=new AudioContext({sampleRate:48000});dest=ac.createMediaStreamDestination();
- noiseBuf=ac.createBuffer(1,48000,48000);{const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+// ---- offline export: every frame and audio sample gets an explicit timestamp (no real-time capture) ----
+const FPS=30,SR=48000;
+const u8=(...a)=>new Uint8Array(a);
+const u16=v=>u8(v>>>8&255,v&255),u32=v=>u8(v>>>24&255,v>>>16&255,v>>>8&255,v&255);
+const str=s=>new Uint8Array([...s].map(c=>c.charCodeAt(0)));
+function cat(...a){const o=new Uint8Array(a.reduce((n,b)=>n+b.length,0));let p=0;for(const b of a){o.set(b,p);p+=b.length}return o}
+const box=(type,...a)=>{const b=cat(...a);return cat(u32(b.length+8),str(type),b)};
+const full=(type,ver,flags,...a)=>box(type,u8(ver,flags>>16&255,flags>>8&255,flags&255),...a);
+const zeros=n=>new Uint8Array(n),matrix=cat(u32(65536),zeros(12),u32(65536),zeros(12),u32(0x40000000));
+function descr(tag,...a){const b=cat(...a);return cat(u8(tag,b.length),b)}
+function table(tr){ // stbl for one track
+ const n=tr.s.length,entries=[];
+ tr.chunks.forEach((c,i)=>{if(!entries.length||entries[entries.length-1][1]!=c.n)entries.push([i+1,c.n])});
+ return box('stbl',full('stsd',0,0,u32(1),tr.entry),
+  full('stts',0,0,u32(1),u32(n),u32(tr.delta)),
+  ...(tr.ctts?[full('ctts',1,0,u32(n),...tr.ctts.map(v=>cat(u32(1),u32(v>>>0))))]:[]),
+  ...(tr.keys?[full('stss',0,0,u32(tr.keys.length),...tr.keys.map(u32))]:[]),
+  full('stsc',0,0,u32(entries.length),...entries.map(e=>cat(u32(e[0]),u32(e[1]),u32(1)))),
+  full('stsz',0,0,u32(0),u32(n),...tr.s.map(s=>u32(s.length))),
+  full('stco',0,0,u32(tr.chunks.length),...tr.chunks.map(c=>u32(c.off))))}
+function trak(id,tr,video){
+ const dur=tr.s.length*tr.delta,ms=Math.round(dur/tr.scale*1000);
+ return box('trak',full('tkhd',0,3,u32(0),u32(0),u32(id),u32(0),u32(ms),zeros(8),u16(0),u16(0),u16(video?0:256),u16(0),matrix,u32(video?W*65536:0),u32(video?H*65536:0)),
+  box('mdia',full('mdhd',0,0,u32(0),u32(0),u32(tr.scale),u32(dur),u16(0x55c4),u16(0)),
+   full('hdlr',0,0,u32(0),str(video?'vide':'soun'),zeros(12),str('h'),u8(0)),
+   box('minf',video?full('vmhd',0,1,zeros(8)):full('smhd',0,0,zeros(4)),
+    box('dinf',full('dref',0,0,u32(1),full('url ',0,1))),table(tr))))}
+function mux(v,a){
+ const ftyp=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41'));
+ const data=[];let off=ftyp.length+8;
+ const tracks=[v,a],per=[FPS,Math.round(SR/1024)];tracks.forEach(t=>t.chunks=[]);
+ for(let sec=0;tracks.some((t,i)=>sec*per[i]<t.s.length);sec++)tracks.forEach((t,i)=>{const part=t.s.slice(sec*per[i],(sec+1)*per[i]);if(!part.length)return;t.chunks.push({off,n:part.length});for(const s of part){data.push(s);off+=s.length}});
+ const ms=Math.round(v.s.length*v.delta/v.scale*1000);
+ const moov=box('moov',full('mvhd',0,0,u32(0),u32(0),u32(1000),u32(ms),u32(65536),u16(256),zeros(10),matrix,zeros(24),u32(3)),trak(1,v,true),trak(2,a,false));
+ const len=data.reduce((n,s)=>n+s.length,8);
+ return new Blob([ftyp,u32(len),str('mdat'),...data,moov],{type:'video/mp4'})}
+async function renderAudio(){
+ ac=new OfflineAudioContext(2,SR*T,SR);dest=ac.createGain(); // dest is an unconnected sink; everything also feeds ac.destination
+ noiseBuf=ac.createBuffer(1,SR,SR);{const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const vos=await Promise.all([0,1,2,3,4,5].map(i=>load('vo'+i+'.wav')));
  const lead=.35,min=[4.5,6,7.5,12,8,4.5];let gap=.6;
  const nat=()=>vos.map((b,i)=>Math.max(min[i],lead+b.duration+gap));
  while(nat().reduce((a,b)=>a+b,0)>T&&gap>.1)gap-=.05;
  const L=nat(),extra=(T-L.reduce((a,b)=>a+b,0))/6;
- if(extra<0){st.textContent='narration too long';return}
+ if(extra<0)throw new Error('narration too long');
  let s0=0;for(let i=0;i<6;i++){const len=i==5?T-s0:L[i]+extra;SC[i]=[s0,s0+len];VO[i]=s0+lead+(i==0?.3:0);s0+=len}
- st.textContent='timing '+JSON.stringify(SC.map(s=>+s[0].toFixed(1)));
- const vg=ac.createGain();vg.gain.value=1.7;vg.connect(dest);vg.connect(ac.destination);
- const stream=new MediaStream([...c.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
- let mime=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
- const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12e6,audioBitsPerSecond:192000});const chunks=[];
- rec.ondataavailable=e=>chunks.push(e.data);
- rec.onstop=async()=>{st.textContent='uploading';const blob=new Blob(chunks,{type:mime});
-  const ext=mime.startsWith('video/mp4')?'mp4':'webm';
-  await fetch('/upload?ext='+ext,{method:'POST',body:blob});st.textContent='DONE '+ext+' '+blob.size};
- const AUD=window.AUD||3.0,t0=ac.currentTime+.3;
- bgm(t0+AUD);SC.slice(0,5).forEach(s=>{const e=s[1];const o=ac.createOscillator(),eg=ac.createGain();o.type="sine";o.frequency.value=1760;eg.gain.setValueAtTime(.0001,t0+AUD+e);eg.gain.exponentialRampToValueAtTime(.35,t0+AUD+e+.005);eg.gain.exponentialRampToValueAtTime(.0001,t0+AUD+e+.18);o.connect(eg).connect(dest);eg.connect(ac.destination);o.start(t0+AUD+e);o.stop(t0+AUD+e+.2)});vos.forEach((b,i)=>{const s=ac.createBufferSource();s.buffer=b;s.connect(vg);s.start(t0+AUD+VO[i])});
- rec.start(500);st.textContent='rec '+mime;
- let fl=0;const loop=()=>{const t=ac.currentTime-t0;draw(Math.max(0,Math.min(t,T-0.001)));if(t<0){fl^=1;x.fillStyle=fl?"#F4F2EE":"#F3F1ED";x.fillRect(W-4,H-4,4,4)}if(t<T+AUD+0.15)requestAnimationFrame(loop);else rec.stop()};loop();
+ const vg=ac.createGain();vg.gain.value=1.7;vg.connect(ac.destination);
+ bgm(0);vos.forEach((b,i)=>{const s=ac.createBufferSource();s.buffer=b;s.connect(vg);s.start(VO[i])});
+ const buf=await ac.startRendering();
+ let peak=0;for(let c=0;c<2;c++)for(const s of buf.getChannelData(c))peak=Math.max(peak,Math.abs(s));
+ if(peak>.95)for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=.95/peak}
+ return buf}
+async function encodeAudio(buf){
+ const tr={s:[],scale:SR,delta:1024};let asc,err;
+ const enc=new AudioEncoder({output:(ch,meta)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);tr.s.push(d);if(meta?.decoderConfig?.description)asc=new Uint8Array(meta.decoderConfig.description)},error:e=>err=e});
+ enc.configure({codec:'mp4a.40.2',sampleRate:SR,numberOfChannels:2,bitrate:192000});
+ for(let i=0;i<buf.length;i+=SR){const n=Math.min(SR,buf.length-i),d=new Float32Array(n*2);d.set(buf.getChannelData(0).subarray(i,i+n),0);d.set(buf.getChannelData(1).subarray(i,i+n),n);
+  const ad=new AudioData({format:'f32-planar',sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/SR*1e6),data:d});enc.encode(ad);ad.close()}
+ await enc.flush();if(err)throw err;
+ tr.entry=box('mp4a',zeros(6),u16(1),zeros(8),u16(2),u16(16),u32(0),u32(SR*65536>>>0),
+  full('esds',0,0,descr(3,u16(0),u8(0),descr(4,u8(0x40,0x15,0,0,0),u32(192000),u32(192000),descr(5,asc)),descr(6,u8(2)))));
+ return tr}
+async function encodeVideo(st){
+ const tr={s:[],scale:30000,delta:1000,keys:[]},pts=[];let avcC,err;
+ const enc=new VideoEncoder({output:(ch,meta)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);tr.s.push(d);pts.push(Math.round(ch.timestamp*FPS/1e6));if(ch.type=='key')tr.keys.push(tr.s.length);if(meta?.decoderConfig?.description)avcC=new Uint8Array(meta.decoderConfig.description)},error:e=>err=e});
+ enc.configure({codec:'avc1.640028',width:W,height:H,bitrate:8e6,framerate:FPS,avc:{format:'avc'}});
+ for(let i=0;i<T*FPS;i++){draw(i/FPS);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(f,{keyFrame:i%60==0});f.close();
+  while(enc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));if(err)throw err;if(i%90==0){st.textContent='video '+i+'/'+T*FPS;await new Promise(r=>setTimeout(r))}}
+ await enc.flush();if(err)throw err;
+ if(pts.some((p,i)=>p!=i))tr.ctts=pts.map((p,i)=>(p-i)*tr.delta);
+ tr.entry=box('avc1',zeros(6),u16(1),zeros(16),u16(W),u16(H),u32(0x480000),u32(0x480000),u32(0),u16(1),zeros(32),u16(24),u16(0xffff),box('avcC',avcC));
+ return tr}
+document.getElementById('b').onclick=async()=>{
+ const st=document.getElementById('s');
+ try{st.textContent='audio';const a=await encodeAudio(await renderAudio());
+  const v=await encodeVideo(st);const blob=mux(v,a);st.textContent='uploading';
+  await fetch('/upload?ext=mp4',{method:'POST',body:blob});
+  st.textContent='DONE '+blob.size+' frames '+v.s.length+' VO '+JSON.stringify(VO.map(n=>+n.toFixed(2)))+' SC '+JSON.stringify(SC.map(s=>+s[0].toFixed(2)))}
+ catch(e){st.textContent='ERR '+e.message}
 };
 </script></body></html>

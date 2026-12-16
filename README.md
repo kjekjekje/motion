@@ -25,5 +25,5 @@ https://kjekjekje.github.io/motion/ (루트의 `index.html`: 브라우저에서 
 원본 유튜브(AM 건강검진비 청구 안내, 89초)를 스위스 그리드 스타일 모션그래픽으로 재구성.
 
 - `AsianMission_HealthCheck_60s_16x9.mp4`: 1920×1080, 내레이션 + 경쾌한 배경음악(118bpm, 코드 합성)
-- `hc_build/`: `index.html`(애니메이션·음악·녹화), `server.ps1`(포트 8766), `tts.ps1`(Windows Heami 내레이션)
-- 다시 만들기: `powershell -ExecutionPolicy Bypass -File hc_build\server.ps1` → http://localhost:8766/ → REC
+- `hc_build/`: `index.html`(애니메이션·음악·mp4 내보내기), `server.ps1`(포트 8766), `tts.ps1`(Windows Heami 내레이션)
+- 다시 만들기: `powershell -ExecutionPolicy Bypass -File hc_build\server.ps1` → http://localhost:8766/ → EXPORT (프레임·소리에 시각을 직접 지정해 내보내므로 싱크가 어긋나지 않음, 약 2~3분)
