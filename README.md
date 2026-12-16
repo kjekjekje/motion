@@ -19,3 +19,11 @@ powershell -ExecutionPolicy Bypass -File am_build\server.ps1
 ## 웹에서 바로 보기
 
 https://kjekjekje.github.io/motion/ (루트의 `index.html`: 브라우저에서 애니메이션, 음성, 배경음악을 실시간으로 재생)
+
+## 건강검진비 청구 안내 (16:9, 60초)
+
+원본 유튜브(AM 건강검진비 청구 안내, 89초)를 스위스 그리드 스타일 모션그래픽으로 재구성.
+
+- `AsianMission_HealthCheck_60s_16x9.mp4`: 1920×1080, 내레이션 + 경쾌한 배경음악(118bpm, 코드 합성)
+- `hc_build/`: `index.html`(애니메이션·음악·녹화), `server.ps1`(포트 8766), `tts.ps1`(Windows Heami 내레이션)
+- 다시 만들기: `powershell -ExecutionPolicy Bypass -File hc_build\server.ps1` → http://localhost:8766/ → REC

@@ -1,0 +1,201 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>AM Health Check Motion</title>
+<style>html,body{margin:0;background:#111;color:#fff;font-family:sans-serif}canvas{width:96vw;max-height:88vh;aspect-ratio:16/9;display:block;margin:50px auto 0;background:#fff}#b{position:fixed;top:8px;left:10px;font-size:18px;padding:6px 18px}#s{position:fixed;top:14px;left:110px;font-size:14px}</style></head>
+<body><button id="b">REC</button><div id="s">ready</div><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W=1920,H=1080,c=document.getElementById('c'),x=c.getContext('2d');
+const RED='#E4002B',INK='#111111',BG='#F4F2EE';
+const M=96,COLS=12,GW=W-2*M,CW=GW/COLS; // 12-col Swiss grid
+const KR='"Malgun Gothic"',EN='"Arial Black", Arial, sans-serif',ENR='Arial, Helvetica, sans-serif';
+const T=60;
+let SC=[[0,8],[8,18],[18,26],[26,34],[34,52],[52,60]];
+let VO=[.4,8.4,18.4,26.4,34.4,52.4];
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,4);
+const eio=t=>t<0?0:t>1?1:t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2;
+const p=(t,a,d)=>ease((t-a)/d);
+function txt(s,X,Y,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||'left';x.textBaseline='alphabetic';x.fillText(s,X,Y)}
+function rev(s,X,Y,size,font,col,t,a,al){const k=p(t,a,.7);if(k<=0)return;x.save();x.beginPath();x.rect(0,Y-size*1.05,W,size*1.3);x.clip();txt(s,X,Y+(1-k)*size*1.2,font,col,al);x.restore()}
+function hl(X,Y,w,t,a,col,th){const k=p(t,a,.8);x.fillStyle=col||INK;x.fillRect(X,Y,w*k,th||4)}
+function vl(X,Y,h,t,a,col,th){const k=p(t,a,.8);x.fillStyle=col||INK;x.fillRect(X,Y,th||4,h*k)}
+const cx=i=>M+i*CW;
+function grid(t,dark){
+ const bg=dark?INK:BG,fg=dark?BG:INK;
+ x.fillStyle=bg;x.fillRect(0,0,W,H);
+ x.fillStyle=dark?'rgba(255,255,255,.07)':'rgba(17,17,17,.07)';
+ for(let i=0;i<=COLS;i++)x.fillRect(cx(i)-1,0,2,H);for(let j=1;j<12;j++)x.fillRect(0,j*90-1,W,2);
+ x.fillStyle=fg;x.fillRect(M,56,GW,5);
+ txt('ASIAN MISSION',M,104,'700 28px '+ENR,fg);
+ txt('AM / 건강검진비 청구 안내',W-M,104,'400 28px '+KR,fg,'right');
+ const sc=Math.max(0,SC.findIndex(s=>t>=s[0]&&t<s[1]));
+ txt(String(sc+1).padStart(2,'0')+' / 06',M,H-48,'700 28px '+ENR,fg);
+ txt('amdonation.imweb.me/kakao',W-M,H-48,'400 28px '+ENR,fg,'right');
+ x.fillStyle=fg;x.fillRect(M,H-96,GW,2);x.fillStyle=RED;x.fillRect(M,H-98,GW*(t/T),6);
+}
+function wipe(t,s,e){const d=.5;
+ if(t>e-d&&t<e){const k=eio((t-(e-d))/d);x.fillStyle=RED;x.fillRect(0,0,W*k,H)}
+ if(t>=s&&t<s+d&&s>0){const k=eio((t-s)/d);x.fillStyle=RED;x.fillRect(W*k,0,W*(1-k),H)}}
+function card(X,Y,w,h,t,a){const k=p(t,a,.8);if(k<=0)return false;x.fillStyle='#fff';x.fillRect(X,Y+(1-k)*60,w,h);x.strokeStyle=INK;x.lineWidth=4;x.strokeRect(X,Y+(1-k)*60,w,h);return true}
+const scenes=[
+ (t)=>{ // 0 title
+  rev('HEALTH CHECK-UP CLAIM GUIDE',M,230,30,'700 30px '+ENR,RED,t,.3);
+  rev('건강검진비',M,500,200,'700 200px '+KR,INK,t,.5);
+  rev('청구 안내',M,720,200,'700 200px '+KR,INK,t,.7);
+  hl(M,790,CW*8-48,t,1.1,INK,4);
+  rev('AM(아시안미션) 건강검진비 청구 방법',M,870,44,'400 44px '+KR,INK,t,1.4);
+  const k=p(t,.2,1.0);x.fillStyle=RED;x.fillRect(cx(8),170,CW*4,800*k);
+  if(k>.5){rev('NEW',cx(8)+40,290,34,'700 34px '+ENR,BG,t,1.0);
+   rev('07',cx(8)+30,620,300,'900 300px '+EN,BG,t,1.0);
+   rev('월부터',cx(8)+40,740,96,'700 96px '+KR,BG,t,1.3);
+   rev('새롭게 적용',cx(8)+40,830,48,'400 48px '+KR,BG,t,1.5);}
+ },
+ (t)=>{ // 1 three steps
+  t-=SC[1][0];
+  rev('3 STEPS — 청구 방법',M,220,34,'700 34px '+KR,RED,t,.2);
+  const T3=[['01','친구추가','AM 카카오채널'],['02','내용 입력','건강검진비 청구'],['03','기한 확인','당월 말일까지 신청']];
+  T3.forEach((s,i)=>{const X=cx(i*4),a=.5+i*.9,w=CW*4-48;
+   hl(X,300,w,t,a,INK,4);
+   rev(s[0],X-6,640,300,'900 300px '+EN,i==2?RED:INK,t,a+.1);
+   rev(s[1],X,780,72,'700 72px '+KR,INK,t,a+.4);
+   rev(s[2],X,860,40,'400 40px '+KR,'#555',t,a+.55);
+   if(i>0)vl(X-24,300,620,t,a,'rgba(17,17,17,.2)',2);
+  });
+ },
+ (t)=>{ // 2 step 1: search + add friend
+  t-=SC[2][0];
+  rev('STEP 01',M,220,34,'700 34px '+ENR,RED,t,.2);
+  hl(M,250,CW*6,t,.1);
+  rev('01',M-10,640,420,'900 420px '+EN,INK,t,.3);
+  rev('카카오채널 검색',M,770,84,'700 84px '+KR,INK,t,.8);
+  rev('채널 친구 추가',M,870,84,'700 84px '+KR,RED,t,1.0);
+  rev('amdonation.imweb.me/kakao',M,950,36,'400 36px '+ENR,'#555',t,1.3);
+  const X=cx(7),w=CW*5,Y=170;
+  if(card(X,Y,w,800,t,.5)){const o=(1-p(t,.5,.8))*60;
+   txt('카카오톡 채널 검색',X+40,Y+o+70,'400 30px '+KR,'#555');
+   const bx=X+40,by=Y+o+95,bw=w-80;
+   x.strokeStyle=INK;x.lineWidth=4;x.strokeRect(bx,by,bw,90);
+   const word='아시안미션',n=Math.max(0,Math.min(word.length,Math.floor((t-1.2)/.35)));
+   txt(word.slice(0,n),bx+28,by+60,'700 46px '+KR,INK);
+   if(t<3&&Math.floor(t*3)%2==0){x.font='700 46px '+KR;const cw=x.measureText(word.slice(0,n)).width;x.fillStyle=RED;x.fillRect(bx+32+cw,by+20,4,50)}
+   if(t>2.9){const k=p(t,2.9,.6),ry=Y+o+250;x.globalAlpha=k;
+    x.fillStyle=INK;x.beginPath();x.arc(bx+70,ry+70,60,0,7);x.fill();txt('AM',bx+70,ry+90,'900 50px '+EN,BG,'center');
+    txt('아시안미션(AM)',bx+160,ry+60,'700 44px '+KR,INK);txt('카카오톡 채널',bx+160,ry+105,'400 28px '+KR,'#555');
+    const done=t>5,btx=bx,bty=ry+170,btw=bw,bth=110;
+    if(!done&&t>3.6){const r=((t*1.4)%1);x.strokeStyle=RED;x.lineWidth=4;x.globalAlpha=k*(1-r);x.strokeRect(btx-r*24,bty-r*24,btw+r*48,bth+r*48);x.globalAlpha=k}
+    const press=done?p(t,5,.25):0,sc=1-.04*Math.sin(press*Math.PI);
+    x.save();x.translate(btx+btw/2,bty+bth/2);x.scale(sc,sc);
+    x.fillStyle=done?INK:'#FEE500';x.fillRect(-btw/2,-bth/2,btw,bth);
+    txt(done?'✓  친구 추가됨':'친구 추가',0,16,'700 46px '+KR,done?BG:INK,'center');x.restore();x.globalAlpha=1}}
+ },
+ (t)=>{ // 3 step 2: chat input
+  t-=SC[3][0];
+  rev('STEP 02',M,220,34,'700 34px '+ENR,RED,t,.2);
+  hl(M,250,CW*6,t,.1);
+  rev('02',M-10,640,420,'900 420px '+EN,INK,t,.3);
+  rev('상담원 채팅창에서',M,770,84,'700 84px '+KR,INK,t,.8);
+  rev('청구 내용 입력',M,870,84,'700 84px '+KR,RED,t,1.0);
+  const X=cx(7),w=CW*5,Y=170;
+  if(card(X,Y,w,800,t,.5)){const o=(1-p(t,.5,.8))*60;
+   const L=['소속','이름','계좌정보'],fill=[.5,.35,.8];
+   for(let i=0;i<3;i++){const ry=Y+o+60+i*120;
+    txt(L[i],X+40,ry+22,'700 30px '+KR,INK);
+    x.strokeStyle=INK;x.lineWidth=3;x.strokeRect(X+40,ry+34,w-80,66);
+    const k=p(t,4.6+i*.9,.8);x.fillStyle=INK;x.fillRect(X+58,ry+58,(w-116)*fill[i]*k,18);}
+   const ry=Y+o+430;txt('수납영수증 사진',X+40,ry,'700 30px '+KR,INK);
+   x.setLineDash([14,10]);x.strokeStyle=INK;x.lineWidth=3;x.strokeRect(X+40,ry+14,w-80,150);x.setLineDash([]);
+   const uk=p(t,8.0,.7);
+   if(uk<=0)txt('+ 사진 업로드',X+w/2,ry+102,'400 34px '+KR,'#888','center');
+   else{x.fillStyle='#e6e6e6';x.fillRect(X+w/2-60,ry+24,120*uk,130);x.fillStyle=INK;for(let l=0;l<5;l++)x.fillRect(X+w/2-44,ry+42+l*20,(88-(l%2)*30)*uk,6)}
+   const bk=p(t,9.6,.6),by=Y+o+640;
+   x.fillStyle=bk>0?RED:'#ddd';x.fillRect(X+40,by,w-80,100);
+   txt(bk>0?'전송 완료  ✓':'전송',X+w/2,by+66,'700 44px '+KR,bk>0?BG:'#999','center');}
+ },
+ (t)=>{ // 4 deadline (dark)
+  t-=SC[4][0];
+  rev('DEADLINE',M,230,34,'700 34px '+ENR,RED,t,.2);
+  hl(M,260,CW*5,t,.1,BG);
+  rev('신청 기한',M,420,120,'700 120px '+KR,BG,t,.4);
+  rev('당월 검진은',M,560,84,'700 84px '+KR,BG,t,.9);
+  rev('당월 내 청구',M,670,84,'700 84px '+KR,RED,t,1.1);
+  rev('이월 시 청구 불가',M,770,48,'400 48px '+KR,'#aaa',t,1.4);
+  const X0=cx(6),cs=96,g=12;
+  rev('EXAMPLE — 7월 검진자',X0,230,34,'700 34px '+KR,'#aaa',t,.4);
+  for(let d=1;d<=31;d++){const r=Math.floor((d-1)/7),cc=(d-1)%7,a=1.0+r*.25+cc*.03,k=p(t,a,.5);if(k<=0)continue;
+   const px=X0+cc*(cs+g),py=290+r*(cs+g),last=d==31,hit=last&&t>3.4;
+   x.globalAlpha=k;
+   if(hit){const q=p(t,3.4,.5);x.fillStyle=RED;x.fillRect(px-8*q,py-8*q,cs+16*q,cs+16*q)}
+   else{x.strokeStyle='rgba(244,242,238,.5)';x.lineWidth=2;x.strokeRect(px,py,cs,cs)}
+   txt(String(d),px+cs/2,py+cs/2+11,(hit?'900 ':'400 ')+'32px '+ENR,BG,'center');x.globalAlpha=1}
+  if(t>3.4)rev('7/31 마감',X0+3*(cs+g)+20,290+4*(cs+g)+cs/2+12,40,'700 40px '+KR,RED,t,3.6);
+  rev('7월 31일까지 신청',X0,880,56,'700 56px '+KR,BG,t,3.7);
+  if(t>5.2){const k=p(t,5.2,.6);x.globalAlpha=k;txt('8월로 넘어가면 청구 불가',X0,955,'400 44px '+KR,'#aaa');
+   x.fillStyle=RED;x.fillRect(X0,937,(560)*p(t,5.8,.6),6);x.globalAlpha=1}
+ },
+ (t)=>{ // 5 end
+  t-=SC[5][0];
+  rev('이상,',M,420,160,'700 160px '+KR,INK,t,.3);
+  rev('끝!',M,610,160,'700 160px '+KR,RED,t,.6);
+  hl(M,680,GW,t,.9,INK,4);
+  const k=p(t,1.2,.8);x.fillStyle=RED;x.fillRect(M,740,CW*1.5,CW*1.5*k);
+  if(k>.5)rev('AM',M+22,740+CW*1.5-34,100,'900 100px '+EN,BG,t,1.5);
+  rev('아시안미션',cx(2),800,80,'700 80px '+KR,INK,t,1.7);
+  rev('검진비 청구 안내',cx(2),870,40,'400 40px '+KR,'#444',t,1.85);
+  rev('amdonation.imweb.me/kakao',cx(2),950,44,'700 44px '+ENR,RED,t,2.0);
+ }
+];
+function draw(t){const i=Math.max(0,SC.findIndex(s=>t>=s[0]&&t<s[1]));grid(t,i==4);scenes[i](t);wipe(t,SC[i][0],SC[i][1])}
+draw(0);
+// ---- audio: upbeat 118bpm major groove ----
+let ac,dest,bus,noiseBuf;
+function bgm(t0){
+ const g=ac.createGain();g.connect(dest);g.connect(ac.destination);
+ g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.34,t0+1.2);g.gain.setValueAtTime(.34,t0+T-2.5);g.gain.exponentialRampToValueAtTime(.0001,t0+T);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.connect(g);
+ const beat=60/118,f=n=>440*Math.pow(2,(n-69)/12);
+ const chords=[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],bassN=[36,31,33,29];
+ const tone=(type,fr,tt,dur,vol,out)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.value=fr;e.gain.setValueAtTime(.0001,tt);e.gain.exponentialRampToValueAtTime(vol,tt+.008);e.gain.exponentialRampToValueAtTime(.0001,tt+dur);o.connect(e).connect(out||lp);o.start(tt);o.stop(tt+dur+.05)};
+ const noise=(tt,dur,vol,hp)=>{const s=ac.createBufferSource(),e=ac.createGain(),f2=ac.createBiquadFilter();s.buffer=noiseBuf;f2.type='highpass';f2.frequency.value=hp;e.gain.setValueAtTime(vol,tt);e.gain.exponentialRampToValueAtTime(.0001,tt+dur);s.connect(f2).connect(e).connect(g);s.start(tt,Math.random()*.5);s.stop(tt+dur+.02)};
+ const mel=[0,2,4,2,7,4,2,0,4,2,7,9,7,4,2,4]; // pentatonic-ish chime riff (semitones over chord root)
+ const total=Math.floor(T/beat);
+ for(let b=0;b<total;b++){const t=t0+b*beat,bar=Math.floor(b/4),ch=chords[bar%4],pos=b%4;
+  // kick on every beat (after 1 bar intro)
+  if(bar>=1){const o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);e.gain.setValueAtTime(.55,t);e.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(e).connect(g);o.start(t);o.stop(t+.3)}
+  // clap on 2 & 4
+  if(bar>=2&&(pos==1||pos==3))noise(t,.12,.22,1500);
+  // hats on 8ths offbeat + 16ths light
+  if(bar>=1){noise(t+beat/2,.05,.12,7000);if(bar>=4){noise(t+beat/4,.03,.05,8000);noise(t+beat*3/4,.03,.05,8000)}}
+  // bouncy bass: root on beat, octave on the "and"
+  const bn=bassN[bar%4];tone('triangle',f(bn),t,beat*.45,.28,g);if(bar>=1)tone('triangle',f(bn+12),t+beat*.75,beat*.2,.18,g);
+  // chord stabs on offbeats (from bar 2)
+  if(bar>=2)ch.forEach(n=>tone('square',f(n),t+beat/2,beat*.22,.035));
+  // pluck arp 8ths
+  for(let h=0;h<2;h++){const tt=t+h*beat/2,n=ch[(b*2+h)%3]+12;tone('triangle',f(n),tt,.35,.12)}
+  // chime melody (from bar 4), 8ths
+  if(bar>=4)for(let h=0;h<2;h++){const idx=(b*2+h)%mel.length,n=60+[0,0,0,0][bar%4]+mel[idx]+12+(chords[bar%4][0]-60);tone('sine',f(n+12),t+h*beat/2,.3,.07)}
+ }
+}
+async function load(u){const r=await fetch(u);return ac.decodeAudioData(await r.arrayBuffer())}
+document.getElementById('b').onclick=async()=>{
+ const st=document.getElementById('s');
+ ac=new AudioContext({sampleRate:48000});dest=ac.createMediaStreamDestination();
+ noiseBuf=ac.createBuffer(1,48000,48000);{const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const vos=await Promise.all([0,1,2,3,4,5].map(i=>load('vo'+i+'.wav')));
+ const lead=.35,min=[4.5,6,7.5,12,8,4.5];let gap=.6;
+ const nat=()=>vos.map((b,i)=>Math.max(min[i],lead+b.duration+gap));
+ while(nat().reduce((a,b)=>a+b,0)>T&&gap>.1)gap-=.05;
+ const L=nat(),extra=(T-L.reduce((a,b)=>a+b,0))/6;
+ if(extra<0){st.textContent='narration too long';return}
+ let s0=0;for(let i=0;i<6;i++){const len=i==5?T-s0:L[i]+extra;SC[i]=[s0,s0+len];VO[i]=s0+lead+(i==0?.3:0);s0+=len}
+ st.textContent='timing '+JSON.stringify(SC.map(s=>+s[0].toFixed(1)));
+ const vg=ac.createGain();vg.gain.value=1.7;vg.connect(dest);vg.connect(ac.destination);
+ const stream=new MediaStream([...c.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+ let mime=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12e6,audioBitsPerSecond:192000});const chunks=[];
+ rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=async()=>{st.textContent='uploading';const blob=new Blob(chunks,{type:mime});
+  const ext=mime.startsWith('video/mp4')?'mp4':'webm';
+  await fetch('/upload?ext='+ext,{method:'POST',body:blob});st.textContent='DONE '+ext+' '+blob.size};
+ const AUD=window.AUD||3.0,t0=ac.currentTime+.3;
+ bgm(t0+AUD);SC.slice(0,5).forEach(s=>{const e=s[1];const o=ac.createOscillator(),eg=ac.createGain();o.type="sine";o.frequency.value=1760;eg.gain.setValueAtTime(.0001,t0+AUD+e);eg.gain.exponentialRampToValueAtTime(.35,t0+AUD+e+.005);eg.gain.exponentialRampToValueAtTime(.0001,t0+AUD+e+.18);o.connect(eg).connect(dest);eg.connect(ac.destination);o.start(t0+AUD+e);o.stop(t0+AUD+e+.2)});vos.forEach((b,i)=>{const s=ac.createBufferSource();s.buffer=b;s.connect(vg);s.start(t0+AUD+VO[i])});
+ rec.start(500);st.textContent='rec '+mime;
+ let fl=0;const loop=()=>{const t=ac.currentTime-t0;draw(Math.max(0,Math.min(t,T-0.001)));if(t<0){fl^=1;x.fillStyle=fl?"#F4F2EE":"#F3F1ED";x.fillRect(W-4,H-4,4,4)}if(t<T+AUD+0.15)requestAnimationFrame(loop);else rec.stop()};loop();
+};
+</script></body></html>
