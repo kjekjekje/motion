@@ -27,3 +27,5 @@ https://kjekjekje.github.io/motion/ (루트의 `index.html`: 브라우저에서 
 - `AsianMission_HealthCheck_60s_16x9.mp4`: 1920×1080, 내레이션 + 경쾌한 배경음악(118bpm, 코드 합성)
 - `hc_build/`: `index.html`(애니메이션·음악·mp4 내보내기), `server.ps1`(포트 8766), `tts.ps1`(Windows Heami 내레이션)
 - 다시 만들기: `powershell -ExecutionPolicy Bypass -File hc_build\server.ps1` → http://localhost:8766/ → EXPORT (프레임·소리에 시각을 직접 지정해 내보내므로 싱크가 어긋나지 않음, 약 2~3분)
+
+건강검진 영상 웹 재생: https://kjekjekje.github.io/motion/health.html
